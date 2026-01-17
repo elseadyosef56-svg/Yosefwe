@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yosef TST — AI & Software Development Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05070c;
+      --panel: #0c1018;
+      --card: #0f1421;
+      --text: #e9f1ff;
+      --muted: #9fb3cc;
+      --accent: #00d1ff;
+      --accent-2: #5de0ff;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Cairo", "Space Grotesk", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      direction: rtl;
+      text-align: right;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 120px 120px;
+      opacity: 0.5;
+      z-index: 0;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 7, 12, 0.6);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 6vw;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1.05rem;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(0, 209, 255, 0.2);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section {
+      padding: 96px 6vw;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      margin: 0 0 24px;
+      letter-spacing: 0.6px;
+    }
+
+    .section-title span {
+      color: var(--accent);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero {
+      min-height: 96vh;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      align-items: center;
+      gap: 48px;
+      position: relative;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 10% auto auto 5%;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(0, 209, 255, 0.18), transparent 60%);
+      filter: blur(8px);
+      animation: float 10s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      inset: auto 6% 8% auto;
+      background: radial-gradient(circle, rgba(93, 224, 255, 0.15), transparent 60%);
+      animation-duration: 12s;
+    }
+
+    @keyframes float {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-14px, 12px, 0); }
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      margin: 0 0 12px;
+      line-height: 1.15;
+    }
+
+    .hero-content p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 640px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: linear-gradient(120deg, rgba(0, 209, 255, 0.12), rgba(255, 255, 255, 0.02));
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn.primary {
+      background: linear-gradient(120deg, var(--accent), #0078d4);
+      color: #04121a;
+      box-shadow: 0 18px 48px rgba(0, 209, 255, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(0, 209, 255, 0.4);
+      box-shadow: 0 14px 50px rgba(0, 209, 255, 0.18);
+    }
+
+    .btn.secondary {
+      border: 1px solid rgba(0, 209, 255, 0.35);
+    }
+
+    .hero-visual {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.02), rgba(0, 209, 255, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(0, 209, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.08), transparent 30%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .hero-visual-content {
+      position: relative;
+      display: grid;
+      gap: 16px;
+      z-index: 1;
+    }
+
+    .hero-metrics {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(12, 16, 24, 0.7);
+      display: grid;
+      gap: 4px;
+      font-weight: 700;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 48px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -120% 40% 40% -120%;
+      background: radial-gradient(circle, rgba(0, 209, 255, 0.09), transparent 50%);
+      transform: rotate(8deg);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(0, 209, 255, 0.3);
+      box-shadow: 0 18px 60px rgba(0, 209, 255, 0.18);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: var(--accent-2);
+      letter-spacing: 0.3px;
+    }
+
+    .card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .about-layout {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 2fr 1.2fr;
+      align-items: start;
+    }
+
+    .about-text {
+      padding: 24px;
+      border-radius: 18px;
+      background: linear-gradient(150deg, rgba(0, 209, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .info-card {
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .info-row strong {
+      color: var(--text);
+    }
+
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .project-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, rgba(0, 209, 255, 0.08), rgba(12, 16, 24, 0.9));
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+      display: grid;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 209, 255, 0.35);
+    }
+
+    .project-tech {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(12, 16, 24, 0.7);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(0, 209, 255, 0.5);
+      box-shadow: 0 12px 40px rgba(0, 209, 255, 0.18);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .contact-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: grid;
+      gap: 10px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 6vw;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .social {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: all 0.5s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .section {
+        padding: 72px 5vw;
+      }
+
+      .about-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        gap: 10px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: 24px;
+      }
+
+      .cta-row {
+        flex-direction: column;
+      }
+
+      body {
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <header>
+      <nav>
+        <div class="brand">Yosef <span>TST</span></div>
+        <div class="nav-links">
+          <a href="#hero">الرئيسية</a>
+          <a href="#about">نبذة</a>
+          <a href="#sections">الأقسام</a>
+          <a href="#projects">المشاريع</a>
+          <a href="#contact">تواصل</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section id="hero" class="section hero reveal">
+        <div class="hero-content">
+          <div class="badge-row">
+            <div class="badge">AI & Software Lab</div>
+            <div class="badge">تعلم + مشاريع تطبيقية</div>
+          </div>
+          <h1>Yosef TST — AI &amp; Software Development Lab</h1>
+          <p>منصة تقنية لتعليم البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات بأسلوب حديث واحترافي.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="#about">ابدأ التعلم</a>
+            <a class="btn secondary" href="#projects">المشاريع</a>
+            <a class="btn" href="#contact">تواصل معي</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-visual-content">
+            <div class="muted" style="font-weight:700;">مختبر تقني حديث</div>
+            <div class="hero-metrics">
+              <div class="metric">
+                <div style="font-size:1.4rem; color:var(--accent);">برمجة</div>
+                <span>شروحات ومشاريع تطبيقية</span>
+              </div>
+              <div class="metric">
+                <div style="font-size:1.4rem; color:var(--accent);">AI</div>
+                <span>نماذج حديثة وتطبيقات</span>
+              </div>
+              <div class="metric">
+                <div style="font-size:1.4rem; color:var(--accent);">IT</div>
+                <span>شبكات وأمن سيبراني</span>
+              </div>
+            </div>
+            <div class="muted">تمكين الشباب العربي بأدوات عملية مستوحاة من MIT و Stanford.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section reveal">
+        <h2 class="section-title">نبذة <span>عني</span></h2>
+        <div class="about-layout">
+          <div class="about-text">
+            <p>أنا يوسف الصيد، مبرمج وباحث في تكنولوجيا المعلومات والذكاء الاصطناعي. أعمل على تطوير حلول برمجية وأنظمة ذكية، وأركز على بناء معرفة تقنية عربية حديثة تعتمد على التحليل، الأدلة، والتطبيق العملي.</p>
+            <p>هدفي هو تمكين الشباب في العالم العربي من دخول مجالات البرمجة والذكاء الاصطناعي بثقة، وتوفير محتوى عملي مستوحى من أساليب MIT و Stanford في الهندسة والتعليم.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-row"><strong>الاسم</strong><span>يوسف الصيد</span></div>
+            <div class="info-row"><strong>الدولة</strong><span>ليبيا</span></div>
+            <div class="info-row"><strong>المدينة</strong><span>عين زارة – طرابلس</span></div>
+            <div class="info-row"><strong>المجال</strong><span>AI, Programming, IT</span></div>
+            <div class="info-row"><strong>البريد</strong><span>elseadyosef56@gmail.com</span></div>
+            <div class="info-row"><strong>الهاتف</strong><span>0915166502</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sections" class="section reveal">
+        <h2 class="section-title">الأقسام <span>الرئيسية</span></h2>
+        <div class="section-grid">
+          <div class="card">
+            <h3>Programming Lab</h3>
+            <ul>
+              <li>شروحات لغات البرمجة</li>
+              <li>بناء مشاريع تطبيقية</li>
+              <li>أدوات ومفاهيم هندسية</li>
+              <li>أمثلة أكواد + GitHub</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>AI & Machine Learning Zone</h3>
+            <ul>
+              <li>مقدمة الذكاء الاصطناعي</li>
+              <li>تعلم الآلة</li>
+              <li>نماذج الذكاء الاصطناعي الحديثة</li>
+              <li>تطبيقات عملية</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>IT & Cyber Section</h3>
+            <ul>
+              <li>الشبكات</li>
+              <li>أنظمة التشغيل</li>
+              <li>قواعد البيانات</li>
+              <li>الأمن السيبراني</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Articles & Knowledge Hub</h3>
+            <ul>
+              <li>مقالات تحليلية</li>
+              <li>دروس تقنية</li>
+              <li>Case Studies</li>
+              <li>مصادر تعلم قوية</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="section reveal">
+        <h2 class="section-title">Projects <span>Showcase</span></h2>
+        <div class="projects">
+          <div class="project-card">
+            <div style="font-weight:800;">AI Resume Classifier</div>
+            <div class="muted">نموذج لتصنيف السير الذاتية اعتماداً على مهارات البرمجة والذكاء الاصطناعي.</div>
+            <div class="project-tech">
+              <span class="pill">Python</span>
+              <span class="pill">Transformers</span>
+              <span class="pill">FastAPI</span>
+            </div>
+            <a class="btn secondary" href="#" aria-label="GitHub">GitHub</a>
+          </div>
+          <div class="project-card">
+            <div style="font-weight:800;">Cyber Training Lab</div>
+            <div class="muted">بيئة تدريب عملية على الشبكات والأمن السيبراني مع سيناريوهات حقيقية.</div>
+            <div class="project-tech">
+              <span class="pill">Docker</span>
+              <span class="pill">Linux</span>
+              <span class="pill">Networking</span>
+            </div>
+            <a class="btn secondary" href="#" aria-label="Demo">Live Demo</a>
+          </div>
+          <div class="project-card">
+            <div style="font-weight:800;">Edu Tech Portal</div>
+            <div class="muted">منصة تعليمية عربية تفاعلية تجمع المحتوى التطبيقي والذكاء الاصطناعي.</div>
+            <div class="project-tech">
+              <span class="pill">Next.js</span>
+              <span class="pill">TypeScript</span>
+              <span class="pill">AI APIs</span>
+            </div>
+            <a class="btn secondary" href="#" aria-label="GitHub">GitHub</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="section reveal">
+        <h2 class="section-title">تواصل <span>معي</span></h2>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <div><strong>الاسم:</strong> يوسف الصيد</div>
+            <div><strong>العلامة التقنية:</strong> Yosef TST</div>
+            <div><strong>المدينة:</strong> عين زارة – طرابلس – ليبيا</div>
+            <div><strong>الهاتف:</strong> 0915166502</div>
+            <div><strong>البريد:</strong> elseadyosef56@gmail.com</div>
+            <div class="cta-row">
+              <a class="btn primary" href="mailto:elseadyosef56@gmail.com">Email</a>
+              <a class="btn secondary" href="https://wa.me/0915166502">WhatsApp</a>
+              <a class="btn" href="#" aria-label="GitHub">GitHub</a>
+              <a class="btn" href="#" aria-label="LinkedIn">LinkedIn</a>
+            </div>
+          </div>
+          <div class="contact-card">
+            <form>
+              <input type="text" placeholder="الاسم الكامل">
+              <input type="email" placeholder="البريد الإلكتروني">
+              <textarea placeholder="رسالتك أو طلبك التقني"></textarea>
+              <button class="btn primary" type="submit">أرسل الرسالة</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>جميع الحقوق محفوظة — Yosef TST</div>
+      <div class="social">
+        <a href="#hero">الرئيسية</a>
+        <a href="#sections">الأقسام</a>
+        <a href="#contact">تواصل</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const revealables = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.2 });
+
+    revealables.forEach((el) => observer.observe(el));
+
+    const parallaxTargets = document.querySelectorAll(".hero, .hero-visual");
+    document.addEventListener("mousemove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 10;
+      const y = (e.clientY / window.innerHeight - 0.5) * 10;
+      parallaxTargets.forEach((el, idx) => {
+        el.style.transform = `translate3d(${x / (idx + 1)}px, ${y / (idx + 1)}px, 0)`;
+      });
+    });
+  </script>
+</body>
+</html>
